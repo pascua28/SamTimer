@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -6,13 +8,7 @@ plugins {
 
 // ─────────────────────────────────────────────────────────────────────────
 // Exploit payload build: app/src/main/cpp/timer.c → jniLibs/arm64-v8a/libtimer.so
-//
-// The CVE-2026-98260 binary ships inside the APK and is executed straight
-// from nativeLibraryDir (useLegacyPackaging keeps it uncompressed).  Building
-// it from Gradle keeps the payload in lockstep with the app: a plain
-// `./gradlew assembleDebug` always produces a fresh binary.  The flags are
-// exactly the ones the exploit was verified with; keep them in sync with any
-// manual build.
+// Exact verified flags preserved untouched.
 // ─────────────────────────────────────────────────────────────────────────
 
 fun ndkHome(): String? {
@@ -66,6 +62,35 @@ val buildPayload by tasks.registering(Exec::class) {
     }
 }
 
+// ─────────────────────────────────────────────────────────────────────────
+// Release signing resolution:
+//   1. Root `keystore.properties` (local builds, gitignored)
+//   2. Environment variables (`KEYSTORE_FILE`, `KEYSTORE_PASSWORD`,
+//      `KEY_ALIAS`, `KEY_PASSWORD`) for CI with GitHub Secrets
+//   3. Fallback to the shared repo `signing/debug.keystore` so unconfigured
+//      CI builds still produce a signed, installable, upgradeable APK.
+// ─────────────────────────────────────────────────────────────────────────
+val keystorePropsFile = rootProject.file("keystore.properties")
+val keystoreProps = Properties().apply {
+    if (keystorePropsFile.isFile) {
+        keystorePropsFile.inputStream().use { load(it) }
+    }
+}
+
+fun signingProp(propKey: String, envKey: String): String? =
+    keystoreProps.getProperty(propKey)?.takeIf { it.isNotBlank() }
+        ?: System.getenv(envKey)?.takeIf { it.isNotBlank() }
+
+val releaseStorePath = signingProp("storeFile", "KEYSTORE_FILE")
+val releaseStoreFile = releaseStorePath?.let { file(it).takeIf { f -> f.isFile } ?: rootProject.file(it) }
+val releaseStorePassword = signingProp("storePassword", "KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingProp("keyAlias", "KEY_ALIAS")
+val releaseKeyPassword = signingProp("keyPassword", "KEY_PASSWORD") ?: releaseStorePassword
+val hasCustomReleaseSigning = releaseStoreFile != null &&
+    releaseStoreFile.isFile &&
+    !releaseStorePassword.isNullOrBlank() &&
+    !releaseKeyAlias.isNullOrBlank()
+
 android {
     namespace = "com.roottimer.app"
     compileSdk = 34
@@ -74,14 +99,18 @@ android {
         applicationId = "com.roottimer.app"
         minSdk = 31
         targetSdk = 34
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
+
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
 
-    // Shared debug key: the repo ships the debug keystore so every build
-    // (CI artifact, local, anyone's machine) signs with the same
-    // identity and installs as an update over the previous one.  The
-    // standard debug credentials apply.
+    androidResources {
+        localeFilters += listOf("en", "ar", "ko")
+    }
+
     signingConfigs {
         getByName("debug") {
             storeFile = rootProject.file("signing/debug.keystore")
@@ -89,20 +118,38 @@ android {
             keyAlias = "androiddebugkey"
             keyPassword = "android"
         }
+        create("release") {
+            if (hasCustomReleaseSigning) {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+                if (releaseStoreFile!!.extension.equals("p12", true) ||
+                    releaseStoreFile.extension.equals("pfx", true)
+                ) {
+                    storeType = "PKCS12"
+                }
+            } else {
+                logger.lifecycle("signing: no custom release keystore configured; using shared signing/debug.keystore fallback")
+                storeFile = rootProject.file("signing/debug.keystore")
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
     }
+
     buildTypes {
         debug {
             isMinifyEnabled = false
             isShrinkResources = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            signingConfig = signingConfigs.getByName("debug")
         }
         release {
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -120,11 +167,32 @@ android {
     buildFeatures {
         aidl = true
         compose = true
+        buildConfig = false
     }
     packaging {
         jniLibs {
             useLegacyPackaging = true
         }
+        dex {
+            useLegacyPackaging = true
+        }
+        resources {
+            excludes += setOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "META-INF/*.kotlin_module",
+                "META-INF/*.version",
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE*",
+                "META-INF/NOTICE*",
+                "DebugProbesKt.bin",
+                "kotlin/**",
+                "**.proto",
+            )
+        }
+    }
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
     }
 }
 
@@ -138,11 +206,8 @@ dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.10.01")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
-    implementation("androidx.compose.ui:ui-tooling-preview")
     implementation("androidx.compose.material3:material3")
-    implementation("androidx.compose.material:material-icons-extended")
     implementation("androidx.activity:activity-compose:1.9.3")
-    debugImplementation("androidx.compose.ui:ui-tooling")
 }
 
 // The payload must exist before anything packages jniLibs.

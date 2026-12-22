@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Header -->
+    <string name="app_name">SamTimer</string>
+    <string name="app_title">SamTimer</string>
+    <string name="app_subtitle">CVE-2026-98260 · Samsung Kernel LPE</string>
+
+    <!-- Root status -->
+    <string name="root_checking">جارٍ التحقق…</string>
+    <string name="root_rooted">مُروّت</string>
+    <string name="root_not_rooted">غير مُروّت</string>
+    <string name="root_unknown">تعذّر التحقق</string>
+    <string name="root_rooted_detail">وحدة KernelSU نشطة — امنح صلاحية su من التطبيق المدير</string>
+    <string name="root_not_detail">يُمسح الروت عند إعادة التشغيل</string>
+    <string name="root_unknown_detail">اتصل بـ Shizuku أو ADB المحلي للتحقق من الحالة</string>
+
+    <!-- Transport status -->
+    <string name="shizuku_checking">جارٍ التحقق…</string>
+    <string name="shizuku_connected">متصل</string>
+    <string name="shizuku_waiting">في الانتظار</string>
+    <string name="shizuku_dead">منقطع</string>
+    <string name="adb_label">ADB المحلي</string>
+    <string name="adb_ready">نشط · 2071</string>
+    <string name="adb_pending">يُفعَّل بأول تشغيل</string>
+    <string name="adb_off">معطّل</string>
+    <string name="adb_waiting">المنفذ مغلق</string>
+
+    <!-- Run button -->
+    <string name="run_root">تفعيل الروت الآن</string>
+    <string name="run_root_adb">تفعيل الروت (بدون Shizuku)</string>
+    <string name="run_reroot">إعادة الترويت</string>
+    <string name="run_running">جارٍ التنفيذ… %1$s</string>
+    <string name="soft_reboot_btn">إعادة تشغيل ناعمة</string>
+    <string name="adb_setup_btn">إعداد</string>
+
+    <!-- Status line -->
+    <string name="status_permission_denied">تم رفض الصلاحية</string>
+    <string name="status_shizuku_dead">انقطع اتصال Shizuku — أعد تشغيل تطبيق Shizuku</string>
+    <string name="status_shizuku_start">شغّل Shizuku للمرة الأولى (تصحيح الأخطاء اللاسلكي)</string>
+    <string name="status_adb_ready">ADB المحلي جاهز — لم تعد بحاجة إلى Shizuku</string>
+    <string name="status_requesting">جارٍ طلب صلاحية Shizuku…</string>
+    <string name="status_request_failed">فشل طلب الصلاحية</string>
+    <string name="status_running">جارٍ التنفيذ… (حتى 7 دقائق)</string>
+    <string name="status_running_adb">جارٍ التنفيذ عبر ADB المحلي (بدون Shizuku)…</string>
+    <string name="status_root_ok">نجح الروت (تم تحميل KSU)</string>
+    <string name="status_done_unverified">تم (لم يتم التحقق من KSU)</string>
+    <string name="status_failed_fmt">فشل (exit=%1$d)</string>
+    <string name="status_error">خطأ في التنفيذ</string>
+    <string name="status_soft_rebooting">جارٍ تنفيذ إعادة التشغيل الناعمة…</string>
+    <string name="status_copied">تم نسخ السجل</string>
+
+    <!-- Options section -->
+    <string name="options_label">الإعدادات</string>
+
+    <!-- Auto-root -->
+    <string name="auto_title">تفعيل الروت تلقائياً بعد الإقلاع</string>
+    <string name="auto_desc">يعمل تلقائياً عند الإقلاع عبر ADB المحلي أو Shizuku · يتوقف عند الفشل</string>
+
+    <!-- Auto soft reboot -->
+    <string name="soft_reboot_title">إعادة تشغيل ناعمة تلقائية</string>
+    <string name="soft_reboot_desc">يشغّل ksud soft-reboot بعد الحصول على الروت مع بقاء النواة والروت</string>
+
+    <!-- Run without Shizuku -->
+    <string name="adb_mode_title">التشغيل بدون Shizuku</string>
+    <string name="adb_mode_desc">يحتاج Shizuku مرة واحدة لإعداد ADB المحلي (127.0.0.1:2071) ثم يعمل دائماً بدونه</string>
+
+    <!-- Safe boot -->
+    <string name="safe_title">الوضع الآمن (تعطيل الإضافات)</string>
+    <string name="safe_desc">يعطّل وحدات KSU ومجلدات السكربت في التشغيل القادم · أوقفه للاستعادة</string>
+
+    <!-- Post-boot settle hold -->
+    <string name="status_settle_fmt">بانتظار استقرار النظام — %dث</string>
+    <string name="log_settle_wait">انتظار استقرار النظام بعد الإقلاع: %dث</string>
+    <string name="log_settle_done">استقر النظام — جارٍ البدء</string>
+
+    <!-- Log -->
+    <string name="log_label">السجل</string>
+    <string name="log_empty">جاهز — ستظهر السجلات هنا</string>
+    <string name="log_copy">نسخ</string>
+    <string name="log_clear">مسح</string>
+    <string name="log_run_started">بدأ التشغيل</string>
+    <string name="log_root_ok">تم الروت بنجاح — امنح صلاحية su من التطبيق المدير</string>
+    <string name="log_unverified">exit 0 لكن لم يتم التحقق من KSU — راجع السجل</string>
+    <string name="log_failed">فشل — أعد المحاولة أو راجع السجل</string>
+    <string name="log_exit_fmt">---- exit=%1$d ksuLoaded=%2$b ----</string>
+    <string name="log_granted">تم منح صلاحية Shizuku</string>
+    <string name="log_permission_denied">تم رفض صلاحية Shizuku</string>
+    <string name="log_auto_on">تم تفعيل الروت التلقائي بعد الإقلاع</string>
+    <string name="log_auto_off">تم تعطيل الروت التلقائي</string>
+    <string name="log_soft_reboot_on">تم تفعيل إعادة التشغيل الناعمة التلقائية</string>
+    <string name="log_soft_reboot_off">تم تعطيل إعادة التشغيل الناعمة التلقائية</string>
+    <string name="log_adb_on">تم تفعيل وضع بدون Shizuku — سيُعدّ ADB المحلي بعد الروت</string>
+    <string name="log_adb_off">تم تعطيل وضع بدون Shizuku — سيُستخدم Shizuku فقط</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_run_title">بدء الروت</string>
+    <string name="dialog_rerun_title">إعادة الترويت</string>
+    <string name="dialog_run_msg">تشغيل استغلال CVE-2026-98260.\n\n• يستغرق حوالي 1–7 دقائق\n• إذا فشل، إعادة التشغيل تعيد كل شيء\n\nهل تريد المتابعة؟</string>
+    <string name="dialog_rerun_msg">الجهاز مُروّت بالفعل.\nهل تريد إعادة التشغيل؟\n\n(يتم تخطي خطوة التحميل إذا كانت الوحدة نشطة.)</string>
+    <string name="dialog_confirm_run">تشغيل</string>
+    <string name="dialog_cancel">إلغاء</string>
+    <string name="dialog_auto_title">تفعيل الروت التلقائي</string>
+    <string name="dialog_auto_msg">سيتم تشغيل الروت تلقائياً بعد كل إعادة تشغيل.\n\n• يعمل بدون Shizuku بعد إعداد ADB المحلي (أو عبر Shizuku)\n• قد يستغرق بضع دقائق بعد الإقلاع\n• يتوقف تلقائياً إذا فشل التشغيل (حماية من البوت لوب)\n\nهل تريد التفعيل؟</string>
+    <string name="dialog_auto_confirm">تفعيل</string>
+    <string name="dialog_soft_reboot_title">إعادة تشغيل ناعمة؟</string>
+    <string name="dialog_soft_reboot_msg">سيتم تنفيذ ksud soft-reboot.\n\n• يُعيد تشغيل واجهة أندرويد فقط (تُغلق التطبيقات وتظهر شاشة القفل)\n• لا تُعاد تشغيل النواة ويبقى الروت مفعلاً\n\nهل تريد المتابعة؟</string>
+    <string name="dialog_soft_reboot_confirm">إعادة تشغيل</string>
+    <string name="dialog_auto_soft_reboot_title">تفعيل إعادة التشغيل الناعمة التلقائية</string>
+    <string name="dialog_auto_soft_reboot_msg">بعد الحصول على الروت مباشرة، سيقوم التطبيق بتنفيذ ksud soft-reboot تلقائياً.\n\n• ستُغلق التطبيقات وتظهر شاشة القفل\n• سيبقى KernelSU مفعلاً\n• آمن مع الروت التلقائي (لن يتكرر بعد إعادة التشغيل الناعمة)\n\nهل تريد التفعيل؟</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel">الروت التلقائي</string>
+    <string name="notif_auto_started">بدأ الروت التلقائي</string>
+    <string name="notif_binding">جارٍ الاتصال بخدمة Shizuku…</string>
+    <string name="notif_running_adb">جارٍ التنفيذ عبر ADB المحلي (بدون Shizuku)…</string>
+    <string name="notif_soft_rebooting">جارٍ إعادة التشغيل الناعمة…</string>
+    <string name="notif_success">نجح الروت التلقائي ✓</string>
+    <string name="notif_success_text">تم تحميل KernelSU — امنح صلاحية su من التطبيق المدير</string>
+    <string name="notif_fail">فشل الروت التلقائي</string>
+    <string name="notif_skip">تم تخطي الروت التلقائي</string>
+    <string name="notif_skip_text">لم يبدأ ADB المحلي أو Shizuku بعد الإقلاع</string>
+    <string name="notif_already">مُروّت بالفعل</string>
+    <string name="notif_already_text">وحدة KernelSU محمّلة بالفعل</string>
+    <string name="notif_no_perm">لا يوجد Shizuku أو ADB محلي — افتح التطبيق مرة واحدة</string>
+    <string name="notif_timeout">انتهت المهلة (9 دقائق)</string>
+    <string name="notif_bind_fail_fmt">فشل الاتصال بالخدمة: %1$s</string>
+    <string name="notif_fail_exit_fmt">فشل الروت التلقائي (exit=%1$d)</string>
+    <string name="notif_disabled_hint">تم تعطيل الروت التلقائي — أعد المحاولة يدوياً من التطبيق</string>
+</resources>

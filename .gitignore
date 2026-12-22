@@ -16,8 +16,14 @@ app/release/
 app/.externalNativeBuild/
 app/.cxx/
 
-# 发布签名密钥（切勿提交）
+# Release signing keys & credentials (NEVER commit!)
 app/keystore/
+keystore.properties
+*.jks
+*.p12
+*.pfx
+*.keystore
+!signing/debug.keystore
 
 # IDE
 .idea/
@@ -25,26 +31,26 @@ app/keystore/
 *.ipr
 *.iws
 
-# 发布产物（APK/zip 构建输出，体积大，不纳入版本库）
+# Release outputs
 dist/
 
-# 工具运行时目录（不纳入版本库）
+# Tooling
 .workbuddy/
 
-# Gradle Kotlin 构建缓存
+# Gradle Kotlin cache
 .kotlin/
 
 # OS
 .DS_Store
 Thumbs.db
 
-# T1 本地 C 单测产物
+# Test build outputs
 app/src/test/cpp/.build/
 
-# 构建日志（产物，不入库）
+# Logs
 build_release.log
 
-# 规划/分析文档（按需求不纳入版本库）
+# Docs
 docs/
 
 app/src/main/jniLibs/arm64-v8a/libtimer.so

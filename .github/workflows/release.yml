@@ -1,0 +1,124 @@
+name: Publish Release
+
+on:
+  workflow_run:
+    workflows: ["Build Release & Debug"]
+    types: [completed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: "Release tag (leave empty for v<version>-b<run>)"
+        required: false
+        type: string
+      release_name:
+        description: "Release title (optional)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Read app version
+        id: ver
+        run: |
+          version=$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)
+          code=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)
+          if [ -z "$version" ]; then
+            echo "::error::versionName not found in app/build.gradle.kts"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve build workflow run ID
+        id: run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            run_id="${{ github.event.workflow_run.id }}"
+          else
+            run_id=$(gh run list \
+              --repo "${{ github.repository }}" \
+              --workflow "build.yml" \
+              --status success \
+              --limit 1 \
+              --json databaseId \
+              --jq '.[0].databaseId')
+          fi
+          if [ -z "$run_id" ] || [ "$run_id" = "null" ]; then
+            echo "::error::No successful Build Release & Debug run found"
+            exit 1
+          fi
+          echo "id=$run_id" >> "$GITHUB_OUTPUT"
+          echo "Using artifacts from workflow run #$run_id"
+
+      - name: Download Release APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: SamTimer-release
+          path: release_assets
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - name: Download Debug APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: SamTimer-debug
+          path: release_assets
+          run-id: ${{ steps.run.outputs.id }}
+          github-token: ${{ github.token }}
+
+      - name: Prepare checksums and release metadata
+        id: meta
+        run: |
+          set -euo pipefail
+          cd release_assets
+          rm -f sha256sums.txt
+          cat *.sha256 > sha256sums.txt 2>/dev/null || sha256sum *.apk > sha256sums.txt
+          rm -f release.sha256 debug.sha256
+          ls -lh
+
+          tag="${{ github.event.inputs.tag_name }}"
+          if [ -z "$tag" ]; then
+            tag="v${{ steps.ver.outputs.version }}-b${{ steps.run.outputs.id }}"
+          fi
+          title="${{ github.event.inputs.release_name }}"
+          if [ -z "$title" ]; then
+            title="SamTimer v${{ steps.ver.outputs.version }} (build ${{ steps.run.outputs.id }})"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "title=$title" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.title }}
+          make_latest: true
+          generate_release_notes: true
+          files: |
+            release_assets/*.apk
+            release_assets/sha256sums.txt
+
+      - name: Write summary
+        run: |
+          {
+            echo "### Published ${{ steps.meta.outputs.title }}"
+            echo "Tag: \`${{ steps.meta.outputs.tag }}\`"
+            echo
+            echo '```'
+            cat release_assets/sha256sums.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

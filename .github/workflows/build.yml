@@ -1,0 +1,120 @@
+name: Build Release & Debug
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configure SDK paths
+        run: |
+          echo "ANDROID_HOME=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+
+      - name: Install platform, build-tools and NDK
+        run: |
+          set -e
+          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          sdkmanager --install \
+            "platforms;android-34" \
+            "build-tools;34.0.0" \
+            "ndk;27.2.12479018" > /dev/null
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Configure release signing (if secrets are set)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -n "${KEYSTORE_BASE64:-}" ] && [ -n "${KEYSTORE_PASSWORD:-}" ] && [ -n "${KEY_ALIAS:-}" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$HOME/.android/samtimer-release.p12"
+            chmod 600 "$HOME/.android/samtimer-release.p12"
+            echo "KEYSTORE_FILE=$HOME/.android/samtimer-release.p12" >> "$GITHUB_ENV"
+            echo "SIGNING_MODE=custom-release-keystore" >> "$GITHUB_ENV"
+            echo "Using custom release keystore from GitHub Secrets."
+          else
+            echo "SIGNING_MODE=shared-debug-fallback" >> "$GITHUB_ENV"
+            echo "::notice::KEYSTORE_BASE64 secret not set — release APK will use shared signing/debug.keystore fallback."
+          fi
+
+      - name: Read app version
+        id: ver
+        run: |
+          version=$(sed -nE 's/^[[:space:]]*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)
+          code=$(sed -nE 's/^[[:space:]]*versionCode = ([0-9]+).*/\1/p' app/build.gradle.kts)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
+      - name: Build Release & Debug APKs
+        run: |
+          export ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/27.2.12479018"
+          ./gradlew assembleRelease assembleDebug --stacktrace
+
+      - name: Prepare & inspect APKs
+        run: |
+          set -euo pipefail
+          mkdir -p dist/release dist/debug
+          rel_apk=$(find app/build/outputs/apk/release -name "*.apk" | head -n 1)
+          dbg_apk=$(find app/build/outputs/apk/debug -name "*.apk" | head -n 1)
+          cp "$rel_apk" "dist/release/SamTimer-v${{ steps.ver.outputs.version }}-release.apk"
+          cp "$dbg_apk" "dist/debug/SamTimer-v${{ steps.ver.outputs.version }}-debug.apk"
+
+          rel_size=$(du -h "dist/release/SamTimer-v${{ steps.ver.outputs.version }}-release.apk" | cut -f1)
+          dbg_size=$(du -h "dist/debug/SamTimer-v${{ steps.ver.outputs.version }}-debug.apk" | cut -f1)
+
+          (cd dist/release && sha256sum *.apk > release.sha256)
+          (cd dist/debug && sha256sum *.apk > debug.sha256)
+          {
+            cat dist/release/release.sha256
+            cat dist/debug/debug.sha256
+          } > dist/sha256sums.txt
+
+          {
+            echo "### SamTimer v${{ steps.ver.outputs.version }} (code ${{ steps.ver.outputs.code }})"
+            echo
+            echo "| Build | File | Size |"
+            echo "| :--- | :--- | :--- |"
+            echo "| Release | \`SamTimer-v${{ steps.ver.outputs.version }}-release.apk\` | **$rel_size** |"
+            echo "| Debug | \`SamTimer-v${{ steps.ver.outputs.version }}-debug.apk\` | **$dbg_size** |"
+            echo
+            echo "Signing mode: \`$SIGNING_MODE\`"
+            echo
+            echo '```'
+            cat dist/sha256sums.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          cat dist/sha256sums.txt
+
+      - name: Upload Release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SamTimer-release
+          path: dist/release/*
+          if-no-files-found: error
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SamTimer-debug
+          path: dist/debug/*
+          if-no-files-found: error

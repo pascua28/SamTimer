@@ -12,38 +12,61 @@
     <string name="root_unknown">Cannot check</string>
     <string name="root_rooted_detail">KernelSU module live — grant su in the manager app</string>
     <string name="root_not_detail">Root is cleared on reboot</string>
-    <string name="root_unknown_detail">No permission — checked automatically once Shizuku connects</string>
+    <string name="root_unknown_detail">Connect Shizuku or local ADB to check status</string>
 
-    <!-- Shizuku status -->
+    <!-- Transport status -->
     <string name="shizuku_checking">Checking…</string>
     <string name="shizuku_connected">Connected</string>
     <string name="shizuku_waiting">Waiting</string>
     <string name="shizuku_dead">Disconnected</string>
+    <string name="adb_label">Local ADB</string>
+    <string name="adb_ready">Active · 2071</string>
+    <string name="adb_pending">Setup on 1st run</string>
+    <string name="adb_off">Disabled</string>
+    <string name="adb_waiting">Port closed</string>
 
     <!-- Run button -->
     <string name="run_root">Root now</string>
+    <string name="run_root_adb">Root now (No Shizuku)</string>
     <string name="run_reroot">Re-root</string>
-    <string name="run_running">Running… (up to 7 min)</string>
+    <string name="run_running">Running… %1$s</string>
+    <string name="soft_reboot_btn">Soft Reboot</string>
+    <string name="adb_setup_btn">Setup</string>
 
     <!-- Status line -->
     <string name="status_permission_denied">Permission denied</string>
     <string name="status_shizuku_dead">Shizuku disconnected — restart the Shizuku app</string>
-    <string name="status_shizuku_start">Please start Shizuku (wireless debugging)</string>
+    <string name="status_shizuku_start">Start Shizuku once (or enable wireless debugging)</string>
+    <string name="status_adb_ready">Local ADB ready — Shizuku is no longer needed</string>
     <string name="status_requesting">Requesting Shizuku permission…</string>
     <string name="status_request_failed">Permission request failed</string>
     <string name="status_running">Running exploit… (up to 7 min)</string>
+    <string name="status_running_adb">Running via local ADB (no Shizuku)… (up to 7 min)</string>
     <string name="status_root_ok">Root succeeded (KSU loaded)</string>
     <string name="status_done_unverified">Done (KSU unverified)</string>
     <string name="status_failed_fmt">Failed (exit=%1$d)</string>
     <string name="status_error">Execution error</string>
+    <string name="status_soft_rebooting">Triggering soft reboot…</string>
+    <string name="status_copied">Log copied to clipboard</string>
+
+    <!-- Options section -->
+    <string name="options_label">CONTROLS</string>
 
     <!-- Auto-root -->
     <string name="auto_title">Auto-root after reboot</string>
-    <string name="auto_desc">Waits for Shizuku on boot, then runs automatically · disables itself on failure</string>
+    <string name="auto_desc">Runs automatically on boot using local ADB or Shizuku · disables on failure</string>
 
-    <!-- Safe boot: block KSU modules + boot script dirs (breach recovery) -->
+    <!-- Auto soft reboot -->
+    <string name="soft_reboot_title">Auto soft reboot</string>
+    <string name="soft_reboot_desc">Runs ksud soft-reboot after gaining root · kernel &amp; root stay loaded</string>
+
+    <!-- Run without Shizuku -->
+    <string name="adb_mode_title">Run without Shizuku</string>
+    <string name="adb_mode_desc">Needs Shizuku once to configure local ADB (127.0.0.1:2071), then persists across reboots</string>
+
+    <!-- Safe boot -->
     <string name="safe_title">Safe boot (block modules)</string>
-    <string name="safe_desc">Next run disables every KSU module and parks service.d / post-fs-data.d — for a module that boot-loops the phone · turn off to restore on the run after</string>
+    <string name="safe_desc">Disables KSU modules &amp; script dirs on next run · turn off to restore</string>
 
     <!-- Post-boot settle hold -->
     <string name="status_settle_fmt">Waiting for the system to settle — %ds</string>
@@ -51,7 +74,10 @@
     <string name="log_settle_done">boot settled — starting</string>
 
     <!-- Log -->
-    <string name="log_label">LOG</string>
+    <string name="log_label">CONSOLE</string>
+    <string name="log_empty">Ready — logs will appear here</string>
+    <string name="log_copy">Copy</string>
+    <string name="log_clear">Clear</string>
     <string name="log_run_started">run started</string>
     <string name="log_root_ok">ROOT OK — grant su in the manager app (cleared on reboot)</string>
     <string name="log_unverified">exit 0 but KSU unverified — check the log</string>
@@ -61,6 +87,10 @@
     <string name="log_permission_denied">Shizuku permission denied</string>
     <string name="log_auto_on">Auto-root enabled — runs automatically after reboot</string>
     <string name="log_auto_off">Auto-root disabled</string>
+    <string name="log_soft_reboot_on">Auto soft reboot enabled — runs ksud soft-reboot after root</string>
+    <string name="log_soft_reboot_off">Auto soft reboot disabled</string>
+    <string name="log_adb_on">Run without Shizuku enabled — local ADB will be configured after root</string>
+    <string name="log_adb_off">Run without Shizuku disabled — using Shizuku only</string>
 
     <!-- Dialogs -->
     <string name="dialog_run_title">Start rooting</string>
@@ -70,21 +100,28 @@
     <string name="dialog_confirm_run">Run</string>
     <string name="dialog_cancel">Cancel</string>
     <string name="dialog_auto_title">Enable auto-root</string>
-    <string name="dialog_auto_msg">The rooting chain will run automatically after every reboot.\n\n• Shizuku must auto-start on boot (enable it in the Shizuku app)\n• Shizuku permission must already be granted\n• It may take a few minutes after boot\n• The option disables itself if an auto-run fails (boot-loop protection)\n\nEnable?</string>
+    <string name="dialog_auto_msg">The rooting chain will run automatically after every reboot.\n\n• Works without Shizuku once local ADB is set up (or uses Shizuku auto-start)\n• May take a few minutes after boot\n• Disables itself if an auto-run fails (boot-loop protection)\n\nEnable?</string>
     <string name="dialog_auto_confirm">Enable</string>
+    <string name="dialog_soft_reboot_title">Soft reboot?</string>
+    <string name="dialog_soft_reboot_msg">Runs ksud soft-reboot.\n\n• Restarts Android userspace (apps close, screen goes black briefly)\n• The kernel is NOT rebooted and KernelSU root stays loaded\n\nContinue?</string>
+    <string name="dialog_soft_reboot_confirm">Soft reboot</string>
+    <string name="dialog_auto_soft_reboot_title">Enable auto soft reboot</string>
+    <string name="dialog_auto_soft_reboot_msg">Right after gaining root, SamTimer will automatically run ksud soft-reboot.\n\n• All apps will close and the lock screen will appear\n• KernelSU root stays active\n• Safe with auto-root (boot receiver skips re-root when KSU is live)\n\nEnable?</string>
 
-    <!-- Notifications (auto-root) -->
+    <!-- Notifications -->
     <string name="notif_channel">Auto-root</string>
     <string name="notif_auto_started">Auto-root started</string>
     <string name="notif_binding">Binding Shizuku UserService…</string>
+    <string name="notif_running_adb">Running via local ADB (no Shizuku)…</string>
+    <string name="notif_soft_rebooting">Triggering soft reboot…</string>
     <string name="notif_success">Auto-root succeeded ✓</string>
     <string name="notif_success_text">KernelSU module loaded — grant su in the manager app</string>
     <string name="notif_fail">Auto-root failed</string>
     <string name="notif_skip">Auto-root skipped</string>
-    <string name="notif_skip_text">Shizuku did not start after boot — check the Shizuku app</string>
+    <string name="notif_skip_text">Neither local ADB nor Shizuku started after boot</string>
     <string name="notif_already">Already rooted</string>
     <string name="notif_already_text">The KernelSU module is already loaded</string>
-    <string name="notif_no_perm">No Shizuku permission — run the app manually once, then try again</string>
+    <string name="notif_no_perm">No Shizuku permission or local ADB — open the app once</string>
     <string name="notif_timeout">Timed out (9 min)</string>
     <string name="notif_bind_fail_fmt">UserService bind failed: %1$s</string>
     <string name="notif_fail_exit_fmt">Auto-root failed (exit=%1$d)</string>

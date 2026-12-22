@@ -56,6 +56,42 @@ class RootService(private val context: Context) : IRootService.Stub() {
 
     override fun destroy() {}
 
+    /** Runs a short shell command as shell (uid 2000) for post-root helpers. */
+    override fun execShell(command: String?, timeoutMs: Long): String {
+        if (command.isNullOrBlank()) return ""
+        return try {
+            val proc = ProcessBuilder("/system/bin/sh", "-c", command)
+                .directory(File("/data/local/tmp"))
+                .redirectErrorStream(true)
+                .start()
+            val out = StringBuilder()
+            val reader = Thread({
+                runCatching {
+                    proc.inputStream.bufferedReader().use { r ->
+                        val buf = CharArray(4096)
+                        while (true) {
+                            val n = r.read(buf)
+                            if (n <= 0) break
+                            synchronized(out) { out.append(buf, 0, n) }
+                        }
+                    }
+                }
+            }, "rt-cmd-tail")
+            reader.isDaemon = true
+            reader.start()
+            val waitMs = if (timeoutMs > 0) timeoutMs else 15_000L
+            val done = proc.waitFor(waitMs, java.util.concurrent.TimeUnit.MILLISECONDS)
+            if (!done) {
+                proc.destroy()
+                return "error: command timed out"
+            }
+            reader.join(1_500)
+            synchronized(out) { out.toString() }
+        } catch (e: Exception) {
+            "error: ${e.message}"
+        }
+    }
+
     override fun runExploit(callback: IRootCallback?) {
         if (callback == null) return
         if (!running.compareAndSet(false, true)) {
